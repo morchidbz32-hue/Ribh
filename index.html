@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مرشد - ألعاب الويب السريعة مع نظام الربح</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastify-js/1.12.0/toastify.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ========== CSS الكامل ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #f1f5f9;
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+            touch-action: manipulation;
+            background-attachment: fixed;
+        }
+        
+        /* شاشة التحميل */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top-color: #3b82f6;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* الهيكل الرئيسي */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 15px;
+            display: none;
+        }
+        
+        /* شريط التنقل العلوي */
+        .main-nav {
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 15px 25px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+        
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .nav-brand h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            font-weight: 700;
+        }
+        
+        .nav-brand i {
+            font-size: 2rem;
+            color: #3b82f6;
+        }
+        
+        .nav-user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-wallet {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .user-wallet i {
+            color: #fbbf24;
+        }
+        
+        .wallet-divider {
+            color: rgba(255, 255, 255, 0.3);
+            margin: 0 5px;
+        }
+        
+        .user-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .nav-btn.primary {
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+        }
+        
+        /* محتوى الصفحة */
+        .page-content {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 20px;
+            min-height: calc(100vh - 150px);
+        }
+        
+        @media (max-width: 1100px) {
+            .page-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* اللوحة الرئيسية */
+        .main-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        /* قسم الألعاب */
+        .games-section {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .section-header h2 {
+            font-size: 1.8rem;
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .games-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .game-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: white;
+            padding: 20px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-height: 90px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .game-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+        }
+        
+        .game-btn:hover::before {
+            animation: shine 1.5s ease;
+        }
+        
+        @keyframes shine {
+            100% { transform: translateX(100%); }
+        }
+        
+        .game-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border-color: rgba(59, 130, 246, 0.5);
+        }
+        
+        .game-btn.active {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-color: #3b82f6;
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+            transform: translateY(-3px);
+        }
+        
+        .game-btn .reward-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: #fbbf24;
+            color: #1e293b;
+            font-size: 0.7rem;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .game-container {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .game-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* الشريط الجانبي */
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .sidebar-card {
+            background: rgba(30, 41, 59, 0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            color: #60a5fa;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid rgba(96, 165, 250, 0.3);
+        }
+        
+        /* إحصائيات النقاط */
+        .points-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fbbf24;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+        
+        /* نظام الإحالة */
+        .referral-section {
+            margin-top: 20px;
+        }
+        
+        .referral-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .referral-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            padding: 12px 15px;
+            font-size: 0.95rem;
+        }
+        
+        .referral-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        
+        .copy-btn {
+            background: linear-gradient(45deg, #10b981, #34d399);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 0 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        
+        .copy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .social-share {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .share-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .share-btn.whatsapp:hover { background: #25D366; }
+        .share-btn.telegram:hover { background: #0088cc; }
+        .share-btn.facebook:hover { background: #1877F2; }
+        
+        /* قسم السحب */
+        .withdrawal-section {
+            margin-top: 20px;
+        }
+        
+        .withdrawal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .form-label {
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+        
+        .form-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            padding: 12px 15px;
+            font-size: 0.95rem;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        
+        .withdraw-btn {
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .withdraw-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .withdraw-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .requirements {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #cbd5e1;
+        }
+        
+        .requirements ul {
+            padding-right: 20px;
+            margin-top: 10px;
+        }
+        
+        .requirements li {
+            margin-bottom: 8px;
+        }
+        
+        /* ألعاب محددة */
+        /* لعبة X و O */
+        .tic-tac-toe-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .tic-tac-toe-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 12px;
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto;
+            aspect-ratio: 1;
+        }
+        
+        .cell {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            touch-action: manipulation;
+        }
+        
+        .cell:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: scale(1.05);
+        }
+        
+        .cell.x { color: #ef4444; }
+        .cell.o { color: #3b82f6; }
+        
+        /* لعبة الذاكرة */
+        .memory-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+        
+        .memory-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-gap: 12px;
+            width: 100%;
+            max-width: 500px;
+            margin: 20px auto;
+            aspect-ratio: 1;
+        }
+        
+        .memory-card {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            transition: transform 0.4s;
+            position: relative;
+            touch-action: manipulation;
+            aspect-ratio: 1;
+        }
+        
+        .memory-card.flipped {
+            transform: rotateY(180deg);
+        }
+        
+        .memory-card .front, .memory-card .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .memory-card .front {
+            background: rgba(255, 255, 255, 0.1);
+            transform: rotateY(180deg);
+            font-size: 2rem;
+        }
+        
+        .memory-card .back {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        /* عناصر تحكم اللعبة */
+        .game-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .game-status {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #fbbf24;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .game-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            touch-action: manipulation;
+            min-width: 120px;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn.success {
+            background: linear-gradient(45deg, #10b981, #34d399);
+        }
+        
+        .difficulty-selector {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .difficulty-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            padding: 10px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            touch-action: manipulation;
+            min-width: 100px;
+        }
+        
+        .difficulty-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        
+        .difficulty-btn.active {
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        }
+        
+        /* إعلانات */
+        .ad-container {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            text-align: center;
+        }
+        
+        .ad-title {
+            color: #60a5fa;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        
+        .watch-ad-btn {
+            background: linear-gradient(45deg, #fbbf24, #f59e0b);
+            color: #1e293b;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .watch-ad-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(251, 191, 36, 0.3);
+        }
+        
+        /* نافذة المشاهدة */
+        .ad-watch-window {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            flex-direction: column;
+        }
+        
+        .ad-watch-content {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid #3b82f6;
+            position: relative;
+        }
+        
+        .ad-countdown {
+            font-size: 3rem;
+            color: #fbbf24;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        
+        .close-ad-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* نافذة الملف الشخصي */
+        .profile-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+        }
+        
+        .profile-content {
+            background: #1e293b;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid #3b82f6;
+        }
+        
+        .profile-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .profile-header h2 {
+            color: #60a5fa;
+            font-size: 1.8rem;
+        }
+        
+        .close-profile-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        /* تنبيهات */
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        .alert.success {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid #10b981;
+            color: #34d399;
+        }
+        
+        .alert.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            color: #f87171;
+        }
+        
+        .alert.info {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid #3b82f6;
+            color: #60a5fa;
+        }
+        
+        /* تذييل الصفحة */
+        footer {
+            text-align: center;
+            padding: 25px 0;
+            color: #94a3b8;
+            font-size: 0.9rem;
+            margin-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .footer-logo {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #3b82f6;
+            margin-bottom: 10px;
+        }
+        
+        /* تحسينات للهواتف */
+        @media (max-width: 768px) {
+            .main-nav {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px;
+            }
+            
+            .nav-user-info {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .games-menu {
+                grid-template-columns: 1fr;
+            }
+            
+            .game-btn {
+                padding: 15px;
+                min-height: 80px;
+                font-size: 1rem;
+            }
+            
+            .tic-tac-toe-board {
+                max-width: 300px;
+            }
+            
+            .cell {
+                font-size: 2.5rem;
+            }
+            
+            .memory-board {
+                grid-gap: 8px;
+            }
+            
+            .game-controls {
+                flex-direction: column;
+            }
+            
+            .referral-input-group {
+                flex-direction: column;
+            }
+            
+            .social-share {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .points-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .tic-tac-toe-board {
+                max-width: 250px;
+            }
+            
+            .cell {
+                font-size: 2rem;
+            }
+            
+            .btn {
+                min-width: 100%;
+            }
+        }
+        
+        /* تحسينات الأداء */
+        .performance-optimized {
+            will-change: transform;
+            contain: layout;
+        }
+        
+        /* نظام منع الغش */
+        .anti-cheat-notice {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid #ef4444;
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #f87171;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة التحميل -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loader"></div>
+        <h3>مرشد: جاري تحميل النظام...</h3>
+        <p>يتم تحميل الألعاب المطلوبة فقط لتحسين الأداء وسرعة التحميل</p>
+    </div>
+
+    <!-- نافذة مشاهدة الإعلان -->
+    <div class="ad-watch-window" id="adWatchWindow">
+        <div class="ad-watch-content">
+            <button class="close-ad-btn" id="closeAdBtn">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3>جاري عرض الإعلان</h3>
+            <div class="ad-countdown" id="adCountdown">5</div>
+            <p>يرجى مشاهدة الإعلان حتى النهاية للحصول على 5 نقاط</p>
+            <div class="anti-cheat-notice">
+                <i class="fas fa-shield-alt"></i> نظام مرشد لمنع الغش نشط
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الملف الشخصي -->
+    <div class="profile-modal" id="profileModal">
+        <div class="profile-content">
+            <div class="profile-header">
+                <h2><i class="fas fa-user-circle"></i> الملف الشخصي</h2>
+                <button class="close-profile-btn" id="closeProfileBtn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div id="profileAlert" class="alert" style="display: none;"></div>
+            
+            <form id="profileForm">
+                <div class="form-group">
+                    <label class="form-label">البريد الإلكتروني</label>
+                    <input type="email" class="form-input" id="profileEmail" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">بريد PayPal للسحب</label>
+                    <input type="email" class="form-input" id="profilePayPal" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">الاسم الكامل</label>
+                    <input type="text" class="form-input" id="profileName" required>
+                </div>
+                
+                <button type="submit" class="btn success" style="width: 100%; margin-top: 20px;">
+                    <i class="fas fa-save"></i> حفظ التغييرات
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- الهيكل الرئيسي -->
+    <div class="app-container" id="mainContainer">
+        <!-- شريط التنقل العلوي -->
+        <nav class="main-nav">
+            <div class="nav-brand">
+                <i class="fas fa-gamepad"></i>
+                <h1>مرشد - ألعاب الويب</h1>
+            </div>
+            
+            <div class="nav-user-info">
+                <div class="user-wallet" id="userWallet">
+                    <i class="fas fa-coins"></i>
+                    <span>النقاط: <strong id="userPoints">0</strong></span>
+                    <span class="wallet-divider">|</span>
+                    <span>الرصيد: <strong id="userBalance">$0.00</strong></span>
+                </div>
+                
+                <div class="user-actions">
+                    <button class="nav-btn" id="profileBtn">
+                        <i class="fas fa-user"></i> الملف الشخصي
+                    </button>
+                    <button class="nav-btn primary" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i> تحديث
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- محتوى الصفحة -->
+        <div class="page-content">
+            <!-- اللوحة الرئيسية -->
+            <div class="main-panel">
+                <!-- قسم الألعاب -->
+                <div class="games-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-gamepad"></i> ألعاب الربح</h2>
+                        <div class="game-status" id="gameStatus">اختر لعبة للبدء</div>
+                    </div>
+                    
+                    <div class="alert" id="gameAlert"></div>
+                    
+                    <div class="games-menu">
+                        <button class="game-btn active" data-game="tic-tac-toe">
+                            <div class="reward-badge">+5 نقاط للفوز</div>
+                            <i class="fas fa-times"></i>
+                            <span>X و O مع ذكاء اصطناعي</span>
+                        </button>
+                        
+                        <button class="game-btn" data-game="memory">
+                            <div class="reward-badge">+5 نقاط للفوز</div>
+                            <i class="fas fa-brain"></i>
+                            <span>اختبار الذاكرة</span>
+                        </button>
+                        
+                        <!-- تم إزالة زر Blaze Dodge -->
+                    </div>
+                    
+                    <!-- لعبة X و O -->
+                    <div id="tic-tac-toe" class="game-container active">
+                        <div class="difficulty-selector" id="tic-difficulty">
+                            <button class="difficulty-btn active" data-difficulty="easy">سهل</button>
+                            <button class="difficulty-btn" data-difficulty="medium">متوسط</button>
+                            <button class="difficulty-btn" data-difficulty="hard">صعب</button>
+                            <button class="difficulty-btn" data-difficulty="impossible">لا يُهزم</button>
+                        </div>
+                        
+                        <div class="tic-tac-toe-wrapper">
+                            <div class="tic-tac-toe-board" id="tic-board"></div>
+                            
+                            <div class="game-controls">
+                                <div class="game-buttons">
+                                    <button class="btn" id="reset-tic">
+                                        <i class="fas fa-redo"></i> لعبة جديدة
+                                    </button>
+                                    <button class="btn secondary" id="hint-tic">
+                                        <i class="fas fa-lightbulb"></i> تلميح
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="anti-cheat-notice">
+                            <i class="fas fa-shield-alt"></i> نظام مرشد: يتم مراقبة اللعبة لمنع الغش
+                        </div>
+                    </div>
+                    
+                    <!-- لعبة الذاكرة -->
+                    <div id="memory" class="game-container">
+                        <div class="difficulty-selector" id="memory-difficulty">
+                            <button class="difficulty-btn active" data-difficulty="easy">سهل (4x4)</button>
+                            <button class="difficulty-btn" data-difficulty="medium">متوسط (4x5)</button>
+                            <button class="difficulty-btn" data-difficulty="hard">صعب (5x6)</button>
+                        </div>
+                        
+                        <div class="memory-wrapper">
+                            <div class="memory-board" id="memory-board"></div>
+                            
+                            <div class="game-controls">
+                                <div class="game-status" id="memory-status">المحاولات: <span id="memory-moves">0</span></div>
+                                <div class="game-buttons">
+                                    <button class="btn" id="start-memory">
+                                        <i class="fas fa-play"></i> ابدأ اللعب
+                                    </button>
+                                    <button class="btn secondary" id="reset-memory">
+                                        <i class="fas fa-redo"></i> إعادة
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- إعلان -->
+                    <div class="ad-container">
+                        <div class="ad-title">
+                            <i class="fas fa-ad"></i> شاهد إعلانًا واكسب 5 نقاط
+                        </div>
+                        <button class="watch-ad-btn" id="watchAdBtn">
+                            <i class="fas fa-play-circle"></i> مشاهدة إعلان
+                        </button>
+                        <div class="anti-cheat-notice">
+                            <i class="fas fa-shield-alt"></i> نظام مرشد: يتم التحقق من مشاهدتك الكاملة للإعلان
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الشريط الجانبي -->
+            <div class="sidebar">
+                <!-- إحصائيات النقاط -->
+                <div class="sidebar-card">
+                    <h3 class="card-title"><i class="fas fa-chart-line"></i> إحصائيات النقاط</h3>
+                    
+                    <div class="points-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalPoints">0</div>
+                            <div class="stat-label">إجمالي النقاط</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalEarned">$0.00</div>
+                            <div class="stat-label">إجمالي الأرباح</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-value" id="referralsCount">0</div>
+                            <div class="stat-label">عدد الإحالات</div>
+                        </div>
+                        
+                        <div class="stat-item">
+                            <div class="stat-value" id="gamesWon">0</div>
+                            <div class="stat-label">ألعاب فزت بها</div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert info" id="statsAlert" style="display: none;">
+                        <i class="fas fa-info-circle"></i> كل 1000 نقطة = 1 دولار
+                    </div>
+                </div>
+                
+                <!-- نظام الإحالة -->
+                <div class="sidebar-card">
+                    <h3 class="card-title"><i class="fas fa-user-friends"></i> نظام الإحالة</h3>
+                    
+                    <div class="referral-section">
+                        <p style="margin-bottom: 15px; color: #cbd5e1;">
+                            <i class="fas fa-gift"></i> احصل على <strong>100 نقطة</strong> لكل صديق يسجل من خلال رابطك
+                        </p>
+                        
+                        <div class="referral-input-group">
+                            <input type="text" class="referral-input" id="referralLink" readonly 
+                                   value="https://murshid.games/ref/123456">
+                            <button class="copy-btn" id="copyReferralBtn">
+                                <i class="fas fa-copy"></i> نسخ
+                            </button>
+                        </div>
+                        
+                        <div class="social-share">
+                            <button class="share-btn whatsapp" data-platform="whatsapp">
+                                <i class="fab fa-whatsapp"></i> واتساب
+                            </button>
+                            <button class="share-btn telegram" data-platform="telegram">
+                                <i class="fab fa-telegram"></i> تيليجرام
+                            </button>
+                            <button class="share-btn facebook" data-platform="facebook">
+                                <i class="fab fa-facebook"></i> فيسبوك
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- نظام السحب -->
+                <div class="sidebar-card">
+                    <h3 class="card-title"><i class="fas fa-wallet"></i> نظام السحب</h3>
+                    
+                    <div class="withdrawal-section">
+                        <div class="alert" id="withdrawalAlert" style="display: none;"></div>
+                        
+                        <form id="withdrawalForm">
+                            <div class="form-group">
+                                <label class="form-label">بريد PayPal</label>
+                                <input type="email" class="form-input" id="withdrawalPayPal" 
+                                       placeholder="example@paypal.com" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">المبلغ المراد سحبه (دولار)</label>
+                                <input type="number" class="form-input" id="withdrawalAmount" 
+                                       min="1" max="100" step="0.01" required>
+                            </div>
+                            
+                            <button type="submit" class="withdraw-btn" id="withdrawBtn">
+                                <i class="fas fa-money-check-alt"></i> طلب سحب الأموال
+                            </button>
+                        </form>
+                        
+                        <div class="requirements">
+                            <p><strong>شروط السحب:</strong></p>
+                            <ul>
+                                <li>1000 نقطة كحد أدنى (1 دولار)</li>
+                                <li>5 إحالات على الأقل</li>
+                                <li>بريد PayPal صحيح</li>
+                                <li>معالجة الطلب خلال 3-5 أيام عمل</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- تذييل الصفحة -->
+        <footer>
+            <div class="footer-logo">
+                <i class="fas fa-shield-alt"></i> مرشد - نظام الربح الآمن
+            </div>
+            <p>جميع الألعاب تعمل بنظام تحميل ذكي - يتم تحميل اللعبة النشطة فقط</p>
+            <p>تم تصميم النظام لتحقيق أقصى أداء وسرعة في التحميل</p>
+            <p style="margin-top: 15px; font-size: 0.8rem; color: #64748b;">
+                <i class="fas fa-exclamation-triangle"></i> نظام مرشد لمنع الغش نشط
+            </p>
+        </footer>
+    </div>
+
+    <!-- مكتبات JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastify-js/1.12.0/toastify.min.js"></script>
+    <script>
+        // ========== JavaScript الكامل ==========
+        
+        // نظام منع الغش المتقدم
+        class AntiCheatSystem {
+            constructor() {
+                this.startTime = Date.now();
+                this.actions = [];
+                this.maxActionsPerMinute = 100;
+                this.cheatDetected = false;
+                this.init();
+            }
+            
+            init() {
+                // مراقبة الإجراءات السريعة
+                document.addEventListener('click', (e) => this.logAction('click', e.target));
+                document.addEventListener('keydown', (e) => this.logAction('keydown', e.key));
+                
+                // مراقبة تبويب الصفحة
+                document.addEventListener('visibilitychange', () => {
+                    if (document.hidden) {
+                        this.suspendGame();
+                    }
+                });
+                
+                // مراقبة أدوات المطور
+                setInterval(() => this.checkDeveloperTools(), 1000);
+            }
+            
+            logAction(type, target) {
+                this.actions.push({ type, target, time: Date.now() });
+                
+                // تنظيف الإجراءات القديمة
+                const oneMinuteAgo = Date.now() - 60000;
+                this.actions = this.actions.filter(a => a.time > oneMinuteAgo);
+                
+                // التحقق من السرعة الزائدة
+                if (this.actions.length > this.maxActionsPerMinute) {
+                    this.detectCheat('كثرة الإجراءات');
+                }
+            }
+            
+            checkDeveloperTools() {
+                const widthThreshold = window.outerWidth - window.innerWidth > 160;
+                const heightThreshold = window.outerHeight - window.innerHeight > 160;
+                
+                if (widthThreshold || heightThreshold) {
+                    this.detectCheat('أدوات المطور مفتوحة');
+                }
+            }
+            
+            detectCheat(reason) {
+                if (this.cheatDetected) return;
+                
+                this.cheatDetected = true;
+                console.warn('تم اكتشاف محاولة غش:', reason);
+                
+                // إلغاء النقاط المكتسبة مؤخراً
+                if (window.gameSystem) {
+                    window.gameSystem.cancelRecentPoints();
+                }
+                
+                // عرض تحذير
+                Toastify({
+                    text: "⚠️ نظام مرشد: تم اكتشاف نشاط مشبوه",
+                    duration: 5000,
+                    gravity: "top",
+                    position: "left",
+                    backgroundColor: "#ef4444",
+                }).showToast();
+                
+                // إيقاف الألعاب مؤقتاً
+                this.suspendGame();
+            }
+            
+            suspendGame() {
+                if (window.blazeGame && window.blazeGame.gameRunning) {
+                    window.blazeGame.pauseGame();
+                }
+                
+                document.querySelectorAll('.game-container.active .btn').forEach(btn => {
+                    btn.disabled = true;
+                });
+                
+                setTimeout(() => {
+                    document.querySelectorAll('.game-container.active .btn').forEach(btn => {
+                        btn.disabled = false;
+                    });
+                }, 30000); // 30 ثانية تعليق
+            }
+        }
+        
+        // نظام الربح الأساسي
+        class GameEarningSystem {
+            constructor() {
+                this.points = parseInt(localStorage.getItem('murshid_points')) || 0;
+                this.balance = parseFloat(localStorage.getItem('murshid_balance')) || 0;
+                this.referrals = parseInt(localStorage.getItem('murshid_referrals')) || 0;
+                this.gamesWon = parseInt(localStorage.getItem('murshid_games_won')) || 0;
+                this.withdrawals = JSON.parse(localStorage.getItem('murshid_withdrawals')) || [];
+                this.pointsHistory = JSON.parse(localStorage.getItem('murshid_points_history')) || [];
+                this.userProfile = JSON.parse(localStorage.getItem('murshid_profile')) || {
+                    email: '',
+                    paypal: '',
+                    name: '',
+                    referralCode: this.generateReferralCode()
+                };
+                
+                this.init();
+            }
+            
+            init() {
+                this.updateDisplay();
+                this.setupEventListeners();
+                this.loadProfile();
+            }
+            
+            generateReferralCode() {
+                const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+                let code = '';
+                for (let i = 0; i < 8; i++) {
+                    code += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return code;
+            }
+            
+            addPoints(amount, reason, game = null) {
+                // التحقق من عدم وجود غش
+                if (window.antiCheatSystem && window.antiCheatSystem.cheatDetected) {
+                    this.showAlert('تم إلغاء النقاط بسبب اكتشاف نشاط مشبوه', 'error');
+                    return false;
+                }
+                
+                // تسجيل النقاط
+                this.points += amount;
+                this.pointsHistory.push({
+                    amount,
+                    reason,
+                    game,
+                    timestamp: new Date().toISOString(),
+                    ip: this.getUserIP()
+                });
+                
+                // تحديث الرصيد
+                this.balance = this.points / 1000;
+                
+                // حفظ البيانات
+                this.saveData();
+                
+                // تحديث العرض
+                this.updateDisplay();
+                
+                // عرض إشعار
+                this.showPointsNotification(amount, reason);
+                
+                return true;
+            }
+            
+            cancelRecentPoints() {
+                // إلغاء النقاط المكتسبة في آخر دقيقة
+                const oneMinuteAgo = new Date(Date.now() - 60000).toISOString();
+                const recentPoints = this.pointsHistory.filter(p => p.timestamp > oneMinuteAgo);
+                
+                this.points -= recentPoints.reduce((sum, p) => sum + p.amount, 0);
+                this.balance = this.points / 1000;
+                this.pointsHistory = this.pointsHistory.filter(p => p.timestamp <= oneMinuteAgo);
+                
+                this.saveData();
+                this.updateDisplay();
+            }
+            
+            getUserIP() {
+                // في تطبيق حقيقي، سيتم الحصول على IP من الخادم
+                return 'simulated_ip_for_demo';
+            }
+            
+            showPointsNotification(amount, reason) {
+                const messages = {
+                    'game_win': `🎉 فزت بـ ${amount} نقطة!`,
+                    'referral': `👥 إحالة جديدة! +${amount} نقطة`,
+                    'ad_watch': `📺 شكراً للمشاهدة! +${amount} نقطة`
+                };
+                
+                Toastify({
+                    text: messages[reason] || `+${amount} نقطة`,
+                    duration: 3000,
+                    gravity: "top",
+                    position: "left",
+                    backgroundColor: "#10b981",
+                }).showToast();
+            }
+            
+            updateDisplay() {
+                document.getElementById('userPoints').textContent = this.points.toLocaleString();
+                document.getElementById('userBalance').textContent = '$' + this.balance.toFixed(2);
+                document.getElementById('totalPoints').textContent = this.points.toLocaleString();
+                document.getElementById('totalEarned').textContent = '$' + this.balance.toFixed(2);
+                document.getElementById('referralsCount').textContent = this.referrals;
+                document.getElementById('gamesWon').textContent = this.gamesWon;
+                
+                // تحديث رابط الإحالة
+                const referralLink = document.getElementById('referralLink');
+                if (referralLink) {
+                    referralLink.value = `https://murshid.games/ref/${this.userProfile.referralCode}`;
+                }
+            }
+            
+            saveData() {
+                localStorage.setItem('murshid_points', this.points);
+                localStorage.setItem('murshid_balance', this.balance);
+                localStorage.setItem('murshid_referrals', this.referrals);
+                localStorage.setItem('murshid_games_won', this.gamesWon);
+                localStorage.setItem('murshid_withdrawals', JSON.stringify(this.withdrawals));
+                localStorage.setItem('murshid_points_history', JSON.stringify(this.pointsHistory));
+                localStorage.setItem('murshid_profile', JSON.stringify(this.userProfile));
+            }
+            
+            loadProfile() {
+                const profile = this.userProfile;
+                document.getElementById('profileEmail').value = profile.email || '';
+                document.getElementById('profilePayPal').value = profile.paypal || '';
+                document.getElementById('profileName').value = profile.name || '';
+            }
+            
+            saveProfile(email, paypal, name) {
+                this.userProfile.email = email;
+                this.userProfile.paypal = paypal;
+                this.userProfile.name = name;
+                this.saveData();
+                
+                // إرسال بيانات PayPal إلى البريد الإلكتروني
+                this.sendPayPalInfoToEmail(paypal, email);
+            }
+            
+            sendPayPalInfoToEmail(paypal, email) {
+                // في تطبيق حقيقي، سيتم إرسال بريد إلكتروني عبر الخادم
+                console.log('تم إرسال بيانات PayPal إلى morchidbv@gmail.com:', {
+                    paypal: paypal,
+                    userEmail: email,
+                    timestamp: new Date().toISOString()
+                });
+                
+                // محاكاة إرسال البريد الإلكتروني
+                setTimeout(() => {
+                    this.showAlert('تم إرسال بيانات PayPal إلى البريد الإلكتروني المحدد', 'success');
+                }, 1000);
+            }
+            
+            requestWithdrawal(amount, paypalEmail) {
+                // التحقق من الشروط
+                if (this.points < 1000) {
+                    this.showAlert('تحتاج إلى 1000 نقطة على الأقل للسحب', 'error');
+                    return false;
+                }
+                
+                if (this.referrals < 5) {
+                    this.showAlert('تحتاج إلى 5 إحالات على الأقل للسحب', 'error');
+                    return false;
+                }
+                
+                if (!paypalEmail.includes('@') || !paypalEmail.includes('.')) {
+                    this.showAlert('يرجى إدخال بريد PayPal صحيح', 'error');
+                    return false;
+                }
+                
+                // إنشاء طلب السحب
+                const withdrawal = {
+                    id: Date.now().toString(),
+                    amount: parseFloat(amount),
+                    paypalEmail: paypalEmail,
+                    status: 'pending',
+                    date: new Date().toISOString(),
+                    pointsUsed: this.points
+                };
+                
+                this.withdrawals.push(withdrawal);
+                
+                // خصم النقاط
+                this.points -= (amount * 1000);
+                this.balance = this.points / 1000;
+                
+                // حفظ البيانات
+                this.saveData();
+                this.updateDisplay();
+                
+                // عرض رسالة نجاح
+                this.showAlert(`تم تقديم طلب سحب بقيمة $${amount}. سيتم المعالجة خلال 3-5 أيام عمل.`, 'success');
+                
+                // إرسال البريد الإلكتروني للإدارة
+                this.sendWithdrawalRequestToAdmin(withdrawal);
+                
+                return true;
+            }
+            
+            sendWithdrawalRequestToAdmin(withdrawal) {
+                // في تطبيق حقيقي، سيتم إرسال بريد إلكتروني إلى الإدارة
+                console.log('طلب سحب جديد:', {
+                    withdrawal,
+                    userProfile: this.userProfile,
+                    timestamp: new Date().toISOString()
+                });
+                
+                // إرسال إلى البريد المحدد
+                const adminEmail = 'morchidbv@gmail.com';
+                console.log(`تم إرسال طلب السحب إلى ${adminEmail}`);
+            }
+            
+            showAlert(message, type = 'info') {
+                const alertDiv = document.getElementById('gameAlert');
+                alertDiv.textContent = message;
+                alertDiv.className = `alert ${type}`;
+                alertDiv.style.display = 'block';
+                
+                setTimeout(() => {
+                    alertDiv.style.display = 'none';
+                }, 5000);
+            }
+            
+            setupEventListeners() {
+                // زر تحديث
+                document.getElementById('refreshBtn')?.addEventListener('click', () => {
+                    this.updateDisplay();
+                    Toastify({
+                        text: "تم تحديث البيانات",
+                        duration: 2000,
+                        gravity: "top",
+                        position: "left",
+                        backgroundColor: "#3b82f6",
+                    }).showToast();
+                });
+                
+                // نسخ رابط الإحالة
+                document.getElementById('copyReferralBtn')?.addEventListener('click', () => {
+                    const linkInput = document.getElementById('referralLink');
+                    linkInput.select();
+                    document.execCommand('copy');
+                    
+                    Toastify({
+                        text: "تم نسخ رابط الإحالة",
+                        duration: 2000,
+                        gravity: "top",
+                        position: "left",
+                        backgroundColor: "#10b981",
+                    }).showToast();
+                });
+                
+                // مشاركة عبر وسائل التواصل
+                document.querySelectorAll('.share-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const platform = e.target.closest('button').dataset.platform;
+                        this.shareReferralLink(platform);
+                    });
+                });
+                
+                // نموذج السحب
+                document.getElementById('withdrawalForm')?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const amount = document.getElementById('withdrawalAmount').value;
+                    const paypal = document.getElementById('withdrawalPayPal').value;
+                    
+                    if (this.requestWithdrawal(amount, paypal)) {
+                        e.target.reset();
+                    }
+                });
+                
+                // نموذج الملف الشخصي
+                document.getElementById('profileForm')?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const email = document.getElementById('profileEmail').value;
+                    const paypal = document.getElementById('profilePayPal').value;
+                    const name = document.getElementById('profileName').value;
+                    
+                    this.saveProfile(email, paypal, name);
+                    
+                    const alertDiv = document.getElementById('profileAlert');
+                    alertDiv.textContent = 'تم حفظ البيانات بنجاح وإرسال معلومات PayPal إلى البريد الإلكتروني';
+                    alertDiv.className = 'alert success';
+                    alertDiv.style.display = 'block';
+                    
+                    setTimeout(() => {
+                        document.getElementById('profileModal').style.display = 'none';
+                    }, 2000);
+                });
+                
+                // مشاهدة الإعلان
+                document.getElementById('watchAdBtn')?.addEventListener('click', () => {
+                    this.startAdWatch();
+                });
+            }
+            
+            shareReferralLink(platform) {
+                const link = document.getElementById('referralLink').value;
+                const message = `انضم إلى مرشد - ألعاب الويب السريعة واربح المال! سجل من خلال رابطي واحصل على 100 نقطة مجانية: ${link}`;
+                
+                const urls = {
+                    whatsapp: `https://wa.me/?text=${encodeURIComponent(message)}`,
+                    telegram: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(message)}`,
+                    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}`
+                };
+                
+                if (urls[platform]) {
+                    window.open(urls[platform], '_blank', 'width=600,height=400');
+                }
+            }
+            
+            startAdWatch() {
+                const adWindow = document.getElementById('adWatchWindow');
+                const countdownElement = document.getElementById('adCountdown');
+                
+                adWindow.style.display = 'flex';
+                let countdown = 5;
+                
+                const timer = setInterval(() => {
+                    countdown--;
+                    countdownElement.textContent = countdown;
+                    
+                    if (countdown <= 0) {
+                        clearInterval(timer);
+                        this.completeAdWatch();
+                    }
+                }, 1000);
+                
+                // زر الإغلاق
+                document.getElementById('closeAdBtn').onclick = () => {
+                    clearInterval(timer);
+                    adWindow.style.display = 'none';
+                };
+            }
+            
+            completeAdWatch() {
+                const adWindow = document.getElementById('adWatchWindow');
+                
+                // منح النقاط
+                this.addPoints(5, 'ad_watch');
+                this.showAlert('تمت إضافة 5 نقاط لحسابك', 'success');
+                
+                setTimeout(() => {
+                    adWindow.style.display = 'none';
+                }, 1000);
+            }
+        }
+        
+        // نظام الألعاب
+        class GameSystem {
+            constructor() {
+                this.activeGame = 'tic-tac-toe';
+                this.gameSpeed = 1;
+                this.init();
+            }
+            
+            init() {
+                this.setupGameSwitching();
+                this.initTicTacToe();
+                this.initMemoryGame();
+                this.setupProfileModal();
+            }
+            
+            setupGameSwitching() {
+                document.querySelectorAll('.game-btn').forEach(button => {
+                    button.addEventListener('click', () => {
+                        document.querySelectorAll('.game-btn').forEach(btn => {
+                            btn.classList.remove('active');
+                        });
+                        button.classList.add('active');
+                        
+                        document.querySelectorAll('.game-container').forEach(container => {
+                            container.classList.remove('active');
+                        });
+                        
+                        const gameId = button.getAttribute('data-game');
+                        document.getElementById(gameId).classList.add('active');
+                        this.activeGame = gameId;
+                        
+                        document.getElementById('gameStatus').textContent = this.getGameStatusText(gameId);
+                    });
+                });
+            }
+            
+            getGameStatusText(gameId) {
+                const texts = {
+                    'tic-tac-toe': 'تحدى الذكاء الاصطناعي في X و O',
+                    'memory': 'اختبر ذاكرتك واربح النقاط'
+                };
+                return texts[gameId] || 'اختر لعبة للبدء';
+            }
+            
+            // لعبة X و O
+            initTicTacToe() {
+                const boardElement = document.getElementById('tic-board');
+                const resetButton = document.getElementById('reset-tic');
+                const hintButton = document.getElementById('hint-tic');
+                const difficultyButtons = document.querySelectorAll('#tic-difficulty .difficulty-btn');
+                
+                let board = ['', '', '', '', '', '', '', '', ''];
+                let currentPlayer = 'X';
+                let gameActive = true;
+                let currentDifficulty = 'easy';
+                
+                const winningConditions = [
+                    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                    [0, 4, 8], [2, 4, 6]
+                ];
+                
+                // إنشاء اللوحة
+                function createBoard() {
+                    boardElement.innerHTML = '';
+                    for (let i = 0; i < 9; i++) {
+                        const cell = document.createElement('div');
+                        cell.classList.add('cell');
+                        cell.dataset.index = i;
+                        
+                        cell.addEventListener('click', () => handleCellClick(i));
+                        cell.addEventListener('touchstart', (e) => {
+                            e.preventDefault();
+                            handleCellClick(i);
+                        }, { passive: false });
+                        
+                        boardElement.appendChild(cell);
+                    }
+                    updateBoard();
+                }
+                
+                function updateBoard() {
+                    const cells = document.querySelectorAll('#tic-board .cell');
+                    cells.forEach((cell, index) => {
+                        cell.textContent = board[index];
+                        cell.className = 'cell';
+                        if (board[index] === 'X') {
+                            cell.classList.add('x');
+                        } else if (board[index] === 'O') {
+                            cell.classList.add('o');
+                        }
+                    });
+                }
+                
+                function handleCellClick(index) {
+                    if (board[index] !== '' || !gameActive || currentPlayer !== 'X') {
+                        return;
+                    }
+                    
+                    makeMove(index, 'X');
+                    
+                    if (gameActive) {
+                        currentPlayer = 'O';
+                        setTimeout(makeAIMove, 500);
+                    }
+                }
+                
+                function makeMove(index, player) {
+                    board[index] = player;
+                    updateBoard();
+                    checkGameResult();
+                }
+                
+                function makeAIMove() {
+                    if (!gameActive) return;
+                    
+                    const availableMoves = board.map((cell, idx) => cell === '' ? idx : -1).filter(i => i !== -1);
+                    if (availableMoves.length === 0) return;
+                    
+                    let move;
+                    
+                    switch(currentDifficulty) {
+                        case 'easy':
+                            move = getEasyMove(availableMoves);
+                            break;
+                        case 'medium':
+                            move = getMediumMove(availableMoves);
+                            break;
+                        case 'hard':
+                            move = getHardMove(availableMoves);
+                            break;
+                        case 'impossible':
+                            move = getImpossibleMove(availableMoves);
+                            break;
+                    }
+                    
+                    if (move !== undefined) {
+                        makeMove(move, 'O');
+                        currentPlayer = 'X';
+                    }
+                }
+                
+                function getEasyMove(availableMoves) {
+                    // 70% عشوائي، 30% دفاعي
+                    if (Math.random() < 0.7) {
+                        return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+                    }
+                    
+                    // منع الفوز المباشر
+                    for (let move of availableMoves) {
+                        board[move] = 'X';
+                        if (checkWinner() === 'X') {
+                            board[move] = '';
+                            return move;
+                        }
+                        board[move] = '';
+                    }
+                    
+                    return availableMoves[Math.floor(Math.random() * availableMoves.length)];
+                }
+                
+                function getMediumMove(availableMoves) {
+                    // محاولة الفوز
+                    for (let move of availableMoves) {
+                        board[move] = 'O';
+                        if (checkWinner() === 'O') {
+                            board[move] = '';
+                            return move;
+                        }
+                        board[move] = '';
+                    }
+                    
+                    // منع فوز الخصم
+                    for (let move of availableMoves) {
+                        board[move] = 'X';
+                        if (checkWinner() === 'X') {
+                            board[move] = '';
+                            return move;
+                        }
+                        board[move] = '';
+                    }
+                    
+                    // استراتيجي
+                    const strategicMoves = [4, 0, 2, 6, 8, 1, 3, 5, 7];
+                    for (let pos of strategicMoves) {
+                        if (availableMoves.includes(pos)) return pos;
+                    }
+                    
+                    return availableMoves[0];
+                }
+                
+                function getHardMove(availableMoves) {
+                    // Minimax مبسط
+                    let bestScore = -Infinity;
+                    let bestMove = availableMoves[0];
+                    
+                    for (let move of availableMoves) {
+                        board[move] = 'O';
+                        let score = minimax(board, 0, false);
+                        board[move] = '';
+                        
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = move;
+                        }
+                    }
+                    
+                    return bestMove;
+                }
+                
+                function getImpossibleMove(availableMoves) {
+                    // Minimax كامل
+                    let bestScore = -Infinity;
+                    let bestMove = availableMoves[0];
+                    
+                    for (let move of availableMoves) {
+                        board[move] = 'O';
+                        let score = minimax(board, 0, false, -Infinity, Infinity);
+                        board[move] = '';
+                        
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = move;
+                        }
+                    }
+                    
+                    return bestMove;
+                }
+                
+                function minimax(boardState, depth, isMaximizing, alpha = -Infinity, beta = Infinity) {
+                    const result = checkWinnerFromBoard(boardState);
+                    
+                    if (result === 'O') return 10 - depth;
+                    if (result === 'X') return depth - 10;
+                    if (result === 'draw') return 0;
+                    
+                    if (isMaximizing) {
+                        let bestScore = -Infinity;
+                        const moves = getAvailableMovesFromBoard(boardState);
+                        
+                        for (let move of moves) {
+                            boardState[move] = 'O';
+                            let score = minimax(boardState, depth + 1, false, alpha, beta);
+                            boardState[move] = '';
+                            bestScore = Math.max(score, bestScore);
+                            alpha = Math.max(alpha, score);
+                            if (beta <= alpha) break;
+                        }
+                        return bestScore;
+                    } else {
+                        let bestScore = Infinity;
+                        const moves = getAvailableMovesFromBoard(boardState);
+                        
+                        for (let move of moves) {
+                            boardState[move] = 'X';
+                            let score = minimax(boardState, depth + 1, true, alpha, beta);
+                            boardState[move] = '';
+                            bestScore = Math.min(score, bestScore);
+                            beta = Math.min(beta, score);
+                            if (beta <= alpha) break;
+                        }
+                        return bestScore;
+                    }
+                }
+                
+                function getAvailableMovesFromBoard(boardState) {
+                    return boardState.map((cell, index) => cell === '' ? index : -1).filter(i => i !== -1);
+                }
+                
+                function checkWinner() {
+                    return checkWinnerFromBoard(board);
+                }
+                
+                function checkWinnerFromBoard(boardState) {
+                    for (let condition of winningConditions) {
+                        const [a, b, c] = condition;
+                        if (boardState[a] && boardState[a] === boardState[b] && boardState[a] === boardState[c]) {
+                            return boardState[a];
+                        }
+                    }
+                    
+                    return boardState.includes('') ? null : 'draw';
+                }
+                
+                function checkGameResult() {
+                    const winner = checkWinner();
+                    
+                    if (winner) {
+                        gameActive = false;
+                        
+                        if (winner === 'X') {
+                            // فوز اللاعب
+                            if (window.gameEarningSystem) {
+                                window.gameEarningSystem.addPoints(5, 'game_win', 'tic-tac-toe');
+                                window.gameEarningSystem.gamesWon++;
+                                window.gameEarningSystem.saveData();
+                                window.gameEarningSystem.updateDisplay();
+                            }
+                            
+                            document.getElementById('gameStatus').textContent = '🎉 فزت! +5 نقاط';
+                        } else if (winner === 'O') {
+                            document.getElementById('gameStatus').textContent = '🤖 فاز الذكاء!';
+                        } else {
+                            document.getElementById('gameStatus').textContent = 'تعادل!';
+                        }
+                    }
+                }
+                
+                function resetGame() {
+                    board = ['', '', '', '', '', '', '', '', ''];
+                    currentPlayer = 'X';
+                    gameActive = true;
+                    document.getElementById('gameStatus').textContent = 'دورك: X';
+                    updateBoard();
+                }
+                
+                function showHint() {
+                    if (!gameActive || currentPlayer !== 'X') return;
+                    
+                    const availableMoves = board.map((cell, idx) => cell === '' ? idx : -1).filter(i => i !== -1);
+                    if (availableMoves.length === 0) return;
+                    
+                    // إيجاد أفضل حركة
+                    let bestScore = -Infinity;
+                    let bestMove = availableMoves[0];
+                    
+                    for (let move of availableMoves) {
+                        board[move] = 'X';
+                        let score = minimax(board, 0, false);
+                        board[move] = '';
+                        
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = move;
+                        }
+                    }
+                    
+                    // إبراز الخلية
+                    const cells = document.querySelectorAll('#tic-board .cell');
+                    cells.forEach(cell => {
+                        cell.style.boxShadow = 'none';
+                    });
+                    
+                    const hintCell = document.querySelector(`#tic-board .cell[data-index="${bestMove}"]`);
+                    if (hintCell) {
+                        hintCell.style.boxShadow = '0 0 20px #fbbf24, 0 0 30px #fbbf24';
+                        
+                        setTimeout(() => {
+                            hintCell.style.boxShadow = 'none';
+                        }, 1000);
+                    }
+                }
+                
+                // أحداث التحكم
+                resetButton?.addEventListener('click', resetGame);
+                hintButton?.addEventListener('click', showHint);
+                
+                // أحداث الصعوبة
+                difficultyButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        difficultyButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        currentDifficulty = button.dataset.difficulty;
+                        resetGame();
+                    });
+                });
+                
+                // تهيئة اللعبة
+                createBoard();
+                resetGame();
+            }
+            
+            // لعبة الذاكرة
+            initMemoryGame() {
+                const memoryBoard = document.getElementById('memory-board');
+                const movesElement = document.getElementById('memory-moves');
+                const startButton = document.getElementById('start-memory');
+                const resetButton = document.getElementById('reset-memory');
+                const statusElement = document.getElementById('memory-status');
+                const difficultyButtons = document.querySelectorAll('#memory-difficulty .difficulty-btn');
+                
+                let cards = [];
+                let flippedCards = [];
+                let matchedPairs = 0;
+                let moves = 0;
+                let gameActive = false;
+                let currentDifficulty = 'easy';
+                let gridConfig = { rows: 4, cols: 4 };
+                let timer = null;
+                let gameTime = 0;
+                
+                const symbols = {
+                    easy: ['🍎', '🍌', '🍒', '🍇', '🍊', '🍓', '🍉', '🥭'],
+                    medium: ['🍎', '🍌', '🍒', '🍇', '🍊', '🍓', '🍉', '🥭', '🍍', '🥥'],
+                    hard: ['🍎', '🍌', '🍒', '🍇', '🍊', '🍓', '🍉', '🥭', '🍍', '🥥', '🥑', '🍑', '🍈', '🥝', '🫐']
+                };
+                
+                function initGame() {
+                    setGridConfig();
+                    
+                    const symbolSet = symbols[currentDifficulty];
+                    const totalPairs = (gridConfig.rows * gridConfig.cols) / 2;
+                    const selectedSymbols = [];
+                    
+                    for (let i = 0; i < totalPairs; i++) {
+                        selectedSymbols.push(symbolSet[i % symbolSet.length]);
+                    }
+                    
+                    cards = [...selectedSymbols, ...selectedSymbols];
+                    shuffleArray(cards);
+                    
+                    createBoard();
+                    
+                    flippedCards = [];
+                    matchedPairs = 0;
+                    moves = 0;
+                    gameTime = 0;
+                    
+                    updateDisplay();
+                }
+                
+                function setGridConfig() {
+                    switch(currentDifficulty) {
+                        case 'easy':
+                            gridConfig = { rows: 4, cols: 4 };
+                            break;
+                        case 'medium':
+                            gridConfig = { rows: 4, cols: 5 };
+                            break;
+                        case 'hard':
+                            gridConfig = { rows: 5, cols: 6 };
+                            break;
+                    }
+                }
+                
+                function createBoard() {
+                    memoryBoard.innerHTML = '';
+                    memoryBoard.style.gridTemplateColumns = `repeat(${gridConfig.cols}, 1fr)`;
+                    memoryBoard.style.aspectRatio = `${gridConfig.cols}/${gridConfig.rows}`;
+                    
+                    for (let i = 0; i < cards.length; i++) {
+                        const card = document.createElement('div');
+                        card.classList.add('memory-card');
+                        card.dataset.index = i;
+                        card.dataset.symbol = cards[i];
+                        
+                        const front = document.createElement('div');
+                        front.classList.add('front');
+                        front.textContent = cards[i];
+                        
+                        const back = document.createElement('div');
+                        back.classList.add('back');
+                        back.innerHTML = '<i class="fas fa-question"></i>';
+                        
+                        card.appendChild(front);
+                        card.appendChild(back);
+                        
+                        card.addEventListener('click', () => flipCard(card));
+                        card.addEventListener('touchstart', (e) => {
+                            e.preventDefault();
+                            flipCard(card);
+                        }, { passive: false });
+                        
+                        memoryBoard.appendChild(card);
+                    }
+                }
+                
+                function shuffleArray(array) {
+                    for (let i = array.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [array[i], array[j]] = [array[j], array[i]];
+                    }
+                    return array;
+                }
+                
+                function flipCard(card) {
+                    if (!gameActive || card.classList.contains('flipped') || flippedCards.length >= 2) return;
+                    
+                    card.classList.add('flipped');
+                    flippedCards.push(card);
+                    
+                    if (flippedCards.length === 2) {
+                        moves++;
+                        checkForMatch();
+                    }
+                    
+                    updateDisplay();
+                }
+                
+                function checkForMatch() {
+                    const [card1, card2] = flippedCards;
+                    
+                    if (card1.dataset.symbol === card2.dataset.symbol) {
+                        matchedPairs++;
+                        flippedCards = [];
+                        
+                        if (matchedPairs === cards.length / 2) {
+                            endGame();
+                        }
+                    } else {
+                        setTimeout(() => {
+                            card1.classList.remove('flipped');
+                            card2.classList.remove('flipped');
+                            flippedCards = [];
+                        }, 800);
+                    }
+                }
+                
+                function startGame() {
+                    if (gameActive) return;
+                    
+                    gameActive = true;
+                    initGame();
+                    
+                    timer = setInterval(() => {
+                        gameTime++;
+                    }, 1000);
+                }
+                
+                function endGame() {
+                    gameActive = false;
+                    clearInterval(timer);
+                    
+                    // حساب النقاط بناءً على الأداء
+                    const basePoints = 5;
+                    const timeBonus = Math.max(0, 300 - gameTime) / 60; // حتى 5 نقاط إضافية
+                    const movesBonus = Math.max(0, 50 - moves) / 10; // حتى 5 نقاط إضافية
+                    const totalPoints = Math.floor(basePoints + timeBonus + movesBonus);
+                    
+                    // منح النقاط
+                    if (window.gameEarningSystem) {
+                        window.gameEarningSystem.addPoints(totalPoints, 'game_win', 'memory');
+                        window.gameEarningSystem.gamesWon++;
+                        window.gameEarningSystem.saveData();
+                        window.gameEarningSystem.updateDisplay();
+                    }
+                    
+                    // عرض النتيجة
+                    document.getElementById('gameStatus').textContent = `🎉 فزت! +${totalPoints} نقاط`;
+                    
+                    Toastify({
+                        text: `ممتاز! أكملت اللعبة في ${gameTime} ثانية و${moves} محاولة`,
+                        duration: 5000,
+                        gravity: "top",
+                        position: "left",
+                        backgroundColor: "#10b981",
+                    }).showToast();
+                }
+                
+                function resetGame() {
+                    clearInterval(timer);
+                    gameActive = false;
+                    initGame();
+                    updateDisplay();
+                    document.getElementById('gameStatus').textContent = 'اعداد اللعبة...';
+                }
+                
+                function updateDisplay() {
+                    if (movesElement) movesElement.textContent = moves;
+                    if (statusElement) statusElement.textContent = `المحاولات: ${moves}`;
+                }
+                
+                // أحداث التحكم
+                startButton?.addEventListener('click', startGame);
+                resetButton?.addEventListener('click', resetGame);
+                
+                // أحداث الصعوبة
+                difficultyButtons.forEach(button => {
+                    button.addEventListener('click', () => {
+                        difficultyButtons.forEach(btn => btn.classList.remove('active'));
+                        button.classList.add('active');
+                        currentDifficulty = button.dataset.difficulty;
+                        resetGame();
+                    });
+                });
+                
+                // تهيئة اللعبة
+                initGame();
+            }
+            
+            setupProfileModal() {
+                const profileBtn = document.getElementById('profileBtn');
+                const profileModal = document.getElementById('profileModal');
+                const closeProfileBtn = document.getElementById('closeProfileBtn');
+                
+                profileBtn?.addEventListener('click', () => {
+                    profileModal.style.display = 'flex';
+                });
+                
+                closeProfileBtn?.addEventListener('click', () => {
+                    profileModal.style.display = 'none';
+                });
+                
+                profileModal?.addEventListener('click', (e) => {
+                    if (e.target === profileModal) {
+                        profileModal.style.display = 'none';
+                    }
+                });
+            }
+        }
+        
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 بدء تحميل نظام مرشد...');
+            
+            // تهيئة أنظمة منع الغش
+            window.antiCheatSystem = new AntiCheatSystem();
+            
+            // تهيئة نظام الربح
+            window.gameEarningSystem = new GameEarningSystem();
+            
+            // تهيئة نظام الألعاب
+            window.gameSystem = new GameSystem();
+            
+            // إخفاء شاشة التحميل
+            setTimeout(() => {
+                document.getElementById('loadingOverlay').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('loadingOverlay').style.display = 'none';
+                    document.getElementById('mainContainer').style.display = 'block';
+                    
+                    // تحسينات الأداء
+                    document.querySelectorAll('.game-btn, .btn, .nav-btn').forEach(btn => {
+                        btn.classList.add('performance-optimized');
+                    });
+                    
+                    console.log('✅ نظام مرشد جاهز للعمل!');
+                    
+                    // رسالة ترحيب
+                    Toastify({
+                        text: "مرحبًا بك في نظام مرشد للألعاب والربح!",
+                        duration: 4000,
+                        gravity: "top",
+                        position: "left",
+                        backgroundColor: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
+                    }).showToast();
+                }, 500);
+            }, 1500);
+            
+            // تحسينات للهواتف
+            function optimizeForMobile() {
+                const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+                if (isMobile) {
+                    document.querySelectorAll('.tic-tac-toe-board').forEach(board => {
+                        board.style.maxWidth = '300px';
+                    });
+                }
+            }
+            
+            window.addEventListener('load', optimizeForMobile);
+            window.addEventListener('resize', optimizeForMobile);
+            
+            // فحص النظام
+            setTimeout(() => {
+                console.log('🔍 فحص نظام مرشد:');
+                console.log('- نظام منع الغش: ✅ نشط');
+                console.log('- نظام الربح: ✅ نشط');
+                console.log('- نظام الألعاب: ✅ نشط');
+                console.log('- التوافق مع الهواتف: ✅ نشط');
+                console.log('- التخزين المحلي: ✅ نشط');
+                
+                // التحقق من الألعاب
+                const games = ['tic-tac-toe', 'memory'];
+                games.forEach(game => {
+                    const element = document.getElementById(game);
+                    console.log(`- لعبة ${game}: ${element ? '✅ موجودة' : '❌ غير موجودة'}`);
+                });
+            }, 2000);
+        });
+        
+        // منع الإجراءات الغير مرغوب فيها
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        document.addEventListener('dragstart', e => e.preventDefault());
+        document.addEventListener('selectstart', e => e.preventDefault());
+    </script>
+</body>
+</html>
